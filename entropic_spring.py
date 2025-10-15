@@ -64,7 +64,7 @@ nonzero_mask = P_analytic > 0
 ratio[nonzero_mask] = mc_P[nonzero_mask] / P_analytic[nonzero_mask]
 ratio[~nonzero_mask] = np.nan
 
-# chi2/ndf for bins where analytic>0 
+# chi2/ndf
 expected = P_analytic * M
 observed = mc_P * M
 valid = expected > 0
@@ -116,7 +116,7 @@ for f in forces:
     P_nominator = Omega_L * np.exp(beta * f * L_vals)
     Pf_analytic = P_nominator / np.sum(P_nominator)
 
-    # Effective sample fraction μ_eff
+    # μ_eff
     mu = (np.sum(w)**2) / (len(w) * np.sum(w**2))
     mu_eff.append(mu)
 
