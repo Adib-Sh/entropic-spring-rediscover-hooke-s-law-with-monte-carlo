@@ -1,4 +1,3 @@
-
 import numpy as np
 import math
 import matplotlib.pyplot as plt
@@ -27,28 +26,26 @@ class RubberBand:
         return self.a * s
 
 # sampler for the ensemble
-def sample_len(N=100, M=200000, a=1, p_plus=0.5, rng=None):
+def sample_len(N=100, M=200000, a=1, biased=False, p_plus=0.5, rng=None):
     if rng is None:
         rng = np.random.default_rng()
         
-    draws = rng.random((M, N)) < p_plus
-    # True = 1, False = -1 then 2*draws - 1
+    p = p_plus if biased else 0.5
+    draws = rng.random((M, N)) < p
     dirs = 2 * draws.astype(int) - 1
     lengths = a * dirs.sum(axis=1)
     return lengths
 
 
 def P_L(N=100, a=1):
-
     L_vals = np.array([a*(2*n - N) for n in range(N+1)], dtype=int)
     P_vals = np.array([math.comb(N, n) for n in range(N+1)], dtype=float) / (2**N)
     return L_vals, P_vals
 
 # Monte Carlo sampling
-N = 100      # number of links
-a = 1        # link length
-M = 2000000   # number of Monte Carlo rubber bands to sample
-
+N = 100      
+a = 1        
+M = 2000000   
 
 lengths = sample_len(N=N, M=M, a=a, rng=np.random.default_rng(42))
 
@@ -96,13 +93,11 @@ ax2.grid(True, linestyle='--', alpha=0.6)
 plt.tight_layout()
 plt.show()
 
-
-
 beta = 1
 forces = [0.01, 0.05, 0.1, 0.5, 1.0]  # forces
 
 # Omega_L 
-Omega_L = np.array([math.comb(N, int((L/a + N)/2)) for L in L_vals], dtype=float) ### Is this correct?
+Omega_L = np.array([math.comb(N, int((L/a + N)/2)) for L in L_vals], dtype=float)
 mu_eff = []
 
 # Reweighting
@@ -112,15 +107,12 @@ for f in forces:
     Pf_mc_counts, _ = np.histogram(lengths, bins=bins, weights=w)
     Pf_mc = Pf_mc_counts / np.sum(w)
 
-    # P_f(L)
     P_nominator = Omega_L * np.exp(beta * f * L_vals)
     Pf_analytic = P_nominator / np.sum(P_nominator)
 
-    # μ_eff
     mu = (np.sum(w)**2) / (len(w) * np.sum(w**2))
     mu_eff.append(mu)
 
-    # plot for f
     plt.figure(figsize=(8, 4))
     plt.plot(L_vals, Pf_analytic, color="darkorange", lw=1.8, label="Analytic $P_f(L)$")
     width = (L_vals[1] - L_vals[0]) * 0.8
@@ -135,7 +127,6 @@ for f in forces:
     plt.tight_layout()
     plt.show()
 
-# Plot (mu_eff)
 plt.figure(figsize=(6, 4))
 plt.plot(forces, mu_eff, marker='o', color='mediumvioletred')
 plt.xlabel("Force f")
@@ -144,3 +135,52 @@ plt.title("Effective Sample Fraction vs Force")
 plt.grid(True, linestyle='--', alpha=0.6)
 plt.tight_layout()
 plt.show()
+
+
+
+
+
+
+'''
+# Task 3 - Direct biased simulation
+forces = np.linspace(0, 1.0, 10)
+mean_L = []
+std_L = []
+theory_L = []
+
+rng = np.random.default_rng(123)
+
+for f in forces:
+    p_plus = 0.5 * (1 + np.tanh(beta * f * a))
+    lengths_biased = sample_len(N=N, M=200000, a=a, biased=True, p_plus=p_plus, rng=rng)
+    mean_L.append(np.mean(lengths_biased))
+    std_L.append(np.std(lengths_biased))
+    theory_L.append(N * a * np.tanh(beta * f * a))
+
+mean_L = np.array(mean_L)
+std_L = np.array(std_L)
+theory_L = np.array(theory_L)
+
+plt.figure(figsize=(7.5, 5))
+plt.errorbar(forces, mean_L, yerr=std_L/np.sqrt(M),
+             fmt='o', color='deepskyblue', label='MC ⟨L⟩')
+plt.plot(forces, theory_L, color='darkorange', lw=1.8,
+         label='Theory $N a \\tanh(\\beta f a)$')
+plt.xlabel("Force f")
+plt.ylabel("⟨L⟩")
+plt.title(f"Direct Biased Sampling (N={N})")
+plt.grid(True, linestyle='--', alpha=0.6)
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+from scipy.stats import linregress
+mask = forces < 0.2
+slope, intercept, r, p, se = linregress(forces[mask], mean_L[mask])
+k_eff_MC = 1 / slope
+k_eff_theory = 1 / (beta * N * a**2)
+
+print(f"Linear fit (small f): slope = {slope:.4f}")
+print(f"Effective spring constant (MC)   = {k_eff_MC:.4f}")
+print(f"Theoretical spring constant (1/(β N a²)) = {k_eff_theory:.4f}")
+'''
