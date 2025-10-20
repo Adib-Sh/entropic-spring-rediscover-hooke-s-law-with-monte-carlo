@@ -4,17 +4,18 @@ import matplotlib.pyplot as plt
 
 class Link:
     def __init__(self, direction=1):
-        assert direction in (1, -1)
         self.direction = direction
 
     def flip(self):
-        self.direction *= -1
+        self.direction = -self.direction
+
 
 class RubberBand:
-    def __init__(self, N=100, a=2, p_plus=0.5):
+    def __init__(self, N=100, a=1, p_plus=0.5):
         self.N = N
         self.a = a
-        self.links = []
+        
+        # links
         for i in range(N):
             if np.random.rand() < p_plus:
                 self.links.append(Link(1))
@@ -22,16 +23,15 @@ class RubberBand:
                 self.links.append(Link(-1))
 
     def length(self):
-        s = sum(link.direction for link in self.links)
-        return self.a * s
+        return self.a * sum(link.direction for link in self.links)
+
 
 # sampler for the ensemble
 def sample_len(N=100, M=200000, a=1, biased=False, p_plus=0.5, rng=None):
     if rng is None:
         rng = np.random.default_rng()
-        
-    p = p_plus if biased else 0.5
-    draws = rng.random((M, N)) < p
+
+    draws = rng.random((M, N)) < p_plus
     dirs = 2 * draws.astype(int) - 1
     lengths = a * dirs.sum(axis=1)
     return lengths
@@ -42,12 +42,14 @@ def P_L(N=100, a=1):
     P_vals = np.array([math.comb(N, n) for n in range(N+1)], dtype=float) / (2**N)
     return L_vals, P_vals
 
+
 # Monte Carlo sampling
-N = 100      
+N = 200      
 a = 1        
 M = 2000000   
 
 lengths = sample_len(N=N, M=M, a=a, rng=np.random.default_rng(42))
+
 
 # histogram computations
 L_vals, P_analytic = P_L(N=N, a=a)
@@ -55,11 +57,13 @@ unique, counts = np.unique(lengths, return_counts=True)
 mc_counts = {int(u): int(c) for u, c in zip(unique, counts)}
 mc_P = np.array([mc_counts.get(int(L), 0) for L in L_vals], dtype=float) / M
 
+
 # ratio where analytic > 0
 ratio = np.zeros_like(mc_P)
 nonzero_mask = P_analytic > 0
 ratio[nonzero_mask] = mc_P[nonzero_mask] / P_analytic[nonzero_mask]
-ratio[~nonzero_mask] = np.nan
+ratio[~nonzero_mask] = np.nan #setting all FALSE values to nan
+
 
 # chi2/ndf
 expected = P_analytic * M
@@ -68,6 +72,7 @@ valid = expected > 0
 chi2 = np.sum((observed[valid] - expected[valid])**2 / expected[valid])
 ndf = np.count_nonzero(valid) - 1
 chi2_ndf = chi2 / ndf
+
 
 # plots
 fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(9, 7), gridspec_kw={'height_ratios': [3, 1], 'hspace': 0.25})
@@ -92,6 +97,7 @@ ax2.grid(True, linestyle='--', alpha=0.6)
 
 plt.tight_layout()
 plt.show()
+
 
 beta = 1
 forces = [0.01, 0.05, 0.1, 0.5, 1.0]  # forces
@@ -135,6 +141,28 @@ plt.title("Effective Sample Fraction vs Force")
 plt.grid(True, linestyle='--', alpha=0.6)
 plt.tight_layout()
 plt.show()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
