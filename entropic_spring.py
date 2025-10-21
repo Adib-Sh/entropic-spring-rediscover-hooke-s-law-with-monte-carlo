@@ -2,6 +2,10 @@ import numpy as np
 import math
 import matplotlib.pyplot as plt
 from scipy.stats import linregress
+import matplotlib.animation as animation
+import os
+save_dir = "plots"
+os.makedirs(save_dir, exist_ok=True)
 
 
 
@@ -94,7 +98,7 @@ fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(9, 7), gridspec_kw={'height_ratios
 
 ax1.plot(L_vals, P_analytic, label='Analytic P(L)', linewidth=1.8, color="darkorange")
 width = (L_vals[1] - L_vals[0]) * 0.8
-ax1.bar(L_vals, mc_P, width=width, alpha=0.6, label=f'MC P(L) (M={M})', color=None, edgecolor='black')
+ax1.bar(L_vals, mc_P, width=width, alpha=0.6, label=f'MC P(L) (M={M})', color="deepskyblue", edgecolor='black')
 ax1.set_xlabel('L / a')
 ax1.set_ylabel('P(L)')
 ax1.set_title(f'Unbiased Rubber Band: Distribution of L (N={N}, M={M})')
@@ -103,27 +107,29 @@ ax1.grid(True, linestyle='--', alpha=0.6)
 ax1.text(0.02, 0.95, f'χ²/ndf = {chi2_ndf:.3f}\n(χ²={chi2:.1f}, ndf={ndf})',
          transform=ax1.transAxes,fontsize=10, va='top', ha='left', bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="gray", alpha=0.7))
 
-ax2.bar(L_vals, ratio, width=(L_vals[1]-L_vals[0])*0.8, color="deepskyblue", edgecolor='black', alpha=0.8)
+ax2.plot(L_vals, ratio, color="deepskyblue", linewidth=2)
 ax2.axhline(1.0, linestyle='-', color="darkorange", linewidth=1)
 ax2.set_xlabel('L / a')
 ax2.set_ylabel('MC / Analytic')
 ax2.set_ylim(0.0, 1.2 * np.nanmax(ratio[np.isfinite(ratio)]))
 ax2.grid(True, linestyle='--', alpha=0.6)
 
-
+plt.savefig(os.path.join(save_dir,"unbiased distribution.jpg"), dpi=300, bbox_inches='tight')
 plt.tight_layout()
 plt.show()
 
-
+# Sim 2
 beta = 1
-forces = [0.01, 0.05, 0.1, 0.5, 1.0]  # forces
+forces = [0.01, 0.05, 0.1, 0.25, 0.5, 1.0]  # forces
 
 # Omega_L 
 Omega_L = np.array([math.comb(N, int((L/a + N)/2)) for L in L_vals])
 mu_eff = []
 
-# Reweighting
-for f in forces:
+fig, axes = plt.subplots(2, 3, figsize=(15, 8))
+axes = axes.flatten()
+
+for i, f in enumerate(forces):
     w = np.exp(beta * f * lengths)
     bins = np.append(L_vals - a, L_vals[-1] + a)
     Pf_mc_counts, _ = np.histogram(lengths, bins=bins, weights=w)
@@ -132,36 +138,26 @@ for f in forces:
     P_nominator = Omega_L * np.exp(beta * f * L_vals)
     Pf_analytic = P_nominator / np.sum(P_nominator)
 
-    mu = (np.sum(w)**2) / (len(w) * np.sum(w**2))
+    mu = (np.sum(w) ** 2) / (len(w) * np.sum(w ** 2))
     mu_eff.append(mu)
 
-    plt.figure(figsize=(8, 4))
-    plt.plot(L_vals, Pf_analytic, color="darkorange", lw=1.8, label="Analytic $P_f(L)$")
+    ax = axes[i]
+    ax.plot(L_vals, Pf_analytic, color="darkorange", lw=1.8, label="Analytic $P_f(L)$")
     width = (L_vals[1] - L_vals[0]) * 0.8
-    plt.bar(L_vals, Pf_mc, width=width, alpha=0.6,
-            color='deepskyblue', edgecolor='black',
-            label=f"Reweighted MC (f={f})")
-    plt.xlabel("L / a")
-    plt.ylabel("P(L)")
-    plt.title(f"Reweighted Distribution at f = {f} (μ_eff = {mu:.3f})")
-    plt.legend()
-    plt.grid(True, linestyle="--", alpha=0.6)
-    plt.tight_layout()
-    plt.show()
+    ax.bar(L_vals, Pf_mc, width=width, alpha=0.6,
+           color='deepskyblue', edgecolor='black',
+           label=f"Reweighted MC (f={f})")
+    ax.set_xlabel("L / a")
+    ax.set_ylabel("P(L)")
+    ax.set_title(f"f = {f} (μ_eff = {mu:.3f})")
+    ax.legend()
+    ax.grid(True, linestyle="--", alpha=0.6)
 
-plt.figure(figsize=(6, 4))
-plt.plot(forces, mu_eff, marker='o', color='mediumvioletred')
-plt.xlabel("Force f")
-plt.ylabel("Effective sample fraction μ_eff")
-plt.title("Effective Sample Fraction vs Force")
-plt.grid(True, linestyle='--', alpha=0.6)
+
+plt.title("Reweighted distrubutions")
 plt.tight_layout()
+plt.savefig(os.path.join(save_dir,"reweighted distrubutions.jpg"), dpi=300, bbox_inches='tight')
 plt.show()
-
-
-
-
-
 
 
 # Sim 3
@@ -187,12 +183,12 @@ linear_L = N * a**2 * beta * forces
 
 print(f"expectation values for “observable” : <L>(f) = {expected_L}")
 
-yerr = std_L / np.sqrt(M)
 
 plt.figure(figsize=(7.5, 5))
-plt.errorbar(forces, mean_L, yerr=yerr, fmt='o', color='deepskyblue', label='MC <L>')
+
 plt.plot(forces, expected_L, color='darkorange', linewidth=2, label='Expected <L>')
 plt.plot(forces, linear_L, '--', color='green', linewidth=2, label='Linear approx')
+plt.scatter(forces, mean_L, marker='o', color='deepskyblue', label='MC <L>')
 
 plt.xlabel("Force f")
 plt.ylabel("<L>")
@@ -200,6 +196,7 @@ plt.title(f"Direct Biased Sampling (N={N})")
 plt.grid(True, linestyle='-', alpha=0.6)
 plt.legend()
 plt.tight_layout()
+plt.savefig(os.path.join(save_dir,"direct bias sampling.jpg"), dpi=300, bbox_inches='tight')
 plt.show()
 
 
@@ -240,4 +237,6 @@ for i, f in enumerate(forces_large):
     
 plt.tight_layout()
 plt.suptitle("Distribution Pf(L) at Large Forces", fontsize=16, y=1.02)
+plt.savefig(os.path.join(save_dir,"large force distrubution.jpg"), dpi=300, bbox_inches='tight')
 plt.show()
+
