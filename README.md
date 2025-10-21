@@ -1,8 +1,7 @@
 # Entropic Spring Project Report
-## Monte Carlo Simulation of Rubber Bands
 
-**Department of Physics, Lund University**  
-**Computational Physics Project**
+## Monte Carlo Simulation of Rubber Bands
+**Adib Shaker**
 
 ---
 
