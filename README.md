@@ -101,7 +101,7 @@ To quantify reweighting performance, we calculate the effective samples. This pa
 
 ### Results
 
-<img src="plots/reweighted distrubutions.jpg" width="500">
+<img src="plots/reweighted distrubutions.jpg" width="700">
 
 Comparison of reweighted Monte Carlo (blue bars) and analytical P_f(L) distributions (orange curves) for six force values. Reweighting performs well at small forces (f =< 0.1) with high effective sample size μ_eff, but breaks down at larger forces (f => 0.25) as the unbiased and biased ensembles lose overlap.
 
