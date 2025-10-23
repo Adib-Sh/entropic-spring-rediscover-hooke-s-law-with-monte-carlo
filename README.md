@@ -45,7 +45,7 @@ For simulation, the `sample_len()` method generates M rubber band configurations
 ### Running the Code
 
 ```bash
-python entropic_spring.py
+python entropic_rubberband.py
 ```
 
 Output: Four figures saved to `plots/` directory
