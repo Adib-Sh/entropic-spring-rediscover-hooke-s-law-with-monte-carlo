@@ -67,8 +67,9 @@ Generate an ensemble of unbiased rubber bands (no external force) and validate t
 ### Results
 
 Figure: unbiased distribution.jpg
+<img src="plots/unbiased distribution.jpg" width="200" height="150" 
+alt="Length distribution P(L) for unbiased rubber bands with N=100 links and M=200,000 Monte Carlo samples. The plot shows agreement between Monte Carlo histogram (blue bars) and analytical binomial prediction (orange curve) and is confirmed by chi2/ndf = 0.932. The ratio plot (lower panel) fluctuates around the center point. This indicates that the Monte Carlo deviates only in the low-statistics tails.">
 
-![The unbiased distribution](plots/unbiased distribution.jpg)
 
 The figure shows agreement between Monte Carlo sampling and the analytical prediction.
 
