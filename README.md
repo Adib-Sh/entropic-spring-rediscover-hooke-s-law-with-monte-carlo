@@ -117,7 +117,7 @@ Comparison of reweighted Monte Carlo (blue bars) and analytical P_f(L) distribut
 
 **Large forces (f = 0.5, 1.0)**:
 - Large breakdown of reweighting
-- mu_eff ≈ 0
+- mu_eff = 0
 - MC histogram shows poor coverage
 - Most weight concentrated in very few samples
 
