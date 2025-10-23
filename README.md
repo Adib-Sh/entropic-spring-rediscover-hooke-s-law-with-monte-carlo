@@ -68,6 +68,8 @@ Generate an ensemble of unbiased rubber bands (no external force) and validate t
 
 Figure: unbiased distribution.jpg
 
+![The unbiased distribution](plots/unbiased distribution.jpg)
+
 The figure shows agreement between Monte Carlo sampling and the analytical prediction.
 
 The histogram of MC samples (blue bars) overlays almost perfectly with the theoretical curve (orange line). The distribution is centered at L/a = 0 with a Gaussian-like shape.
