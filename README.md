@@ -7,7 +7,7 @@
 
 ## 1. Introduction
 
-This project implements a Monte Carlo simulation of an entropic spring, a one-dimensional model of a rubber band. The rubber band consists of N links, each of length a, that can point in either the positive (+) or negative (−) direction. Unlike conventional springs that obey Hooke's law due to potential energy, entropic springs shows elastic behavior due to statistical mechanics
+This project implements a Monte Carlo simulation of an entropic spring, a one-dimensional model of a rubber band. The rubber band consists of `N` links, each of length `a`, that can point in either the positive (+) or negative (−) direction. Unlike conventional springs that obey Hooke's law due to potential energy, entropic springs shows elastic behavior due to statistical mechanics
 
 ## 2. Implementation
 
@@ -48,7 +48,7 @@ For simulation, the `sample_len()` method generates M rubber band configurations
 python entropic_spring.py
 ```
 
-Output: Six figures saved to `plots/` directory
+Output: Four figures saved to `plots/` directory
 
 ---
 
@@ -95,7 +95,7 @@ Apply external force f to the rubber band using reweighting techniques. Investig
 3. Create weighted histogram using these weights
 4. Compare to analytical P_f(L)
 
-### Effective Sample Size
+### Effective Sample Size (mu_eff)
 
 To quantify reweighting performance, we calculate the effective samples. This parameter shows how many samples effectively contribute to the reweighted distribution.
 
@@ -125,7 +125,7 @@ Comparison of reweighted Monte Carlo (blue bars) and analytical P_f(L) distribut
 
 Reweighting works only when the biased and unbiased ensembles have sufficient overlap. At small forces, the reweighted distribution differs only slightly from the unbiased one, so most samples remain relevant. As force increases, the biased distribution shifts far from the unbiased ensemble.
 
-The effective sample size drops dramatically around f ≈ 0.1-0.25. This shows that we cannot reliably estimate distributions that have little overlap with your sampling distribution.
+The effective sample size drops dramatically around f = 0.1-0.25. This shows that we cannot reliably estimate distributions that have little overlap with your sampling distribution.
 
 ---
 
@@ -140,7 +140,7 @@ Generate rubber bands directly from the force-biased distribution by sampling ea
 - N = 100 links
 - a = 1
 - M = 200,000 samples per force value
-- β = 1 (k_B T = 1)
+- beta = 1 (k_B T = 1)
 - Force range: f = 0.1 to 1.0 for main analysis
 - Extended range: f = 0.1 to 4.0 for large-force behavior
 
