@@ -66,7 +66,6 @@ Generate an ensemble of unbiased rubber bands (no external force) and validate t
 
 ### Results
 
-Figure: unbiased distribution.jpg
 <img src="plots/unbiased distribution.jpg" width="500">
 
 
@@ -102,9 +101,9 @@ To quantify reweighting performance, we calculate the effective samples. This pa
 
 ### Results
 
-Figure: reweighted distrubutions.jpg
+<img src="plots/reweighted distrubutions.jpg" width="500">
 
-The figure shows six force values ranging from small (f = 0.01) to large (f = 1.0):
+Comparison of reweighted Monte Carlo (blue bars) and analytical P_f(L) distributions (orange curves) for six force values. Reweighting performs well at small forces (f =< 0.1) with high effective sample size μ_eff, but breaks down at larger forces (f => 0.25) as the unbiased and biased ensembles lose overlap.
 
 **Small forces (f = 0.01, 0.05, 0.1)**:
 - Excellent agreement between MC (blue bars) and analytical (orange line)
@@ -147,7 +146,7 @@ Generate rubber bands directly from the force-biased distribution by sampling ea
 
 ### Results: Mean Extension vs Force
 
-Figure: direct bias sampling.jpg
+<img src="plots/direct bias sampling.jpg" width="500"> 
 
 The figure compares MC simulations (blue points) with two theoretical curves:
 - **Full tanh prediction** (orange solid): ⟨L⟩ = Na tanh(beta* f* a)
@@ -173,9 +172,10 @@ k_theory = 1/(N* a^2* beta) = 0.0100
 
 ### Large-Force Behavior
 
-Figure: large force distrubution.jpg
+<img src="plots/large force distrubution.jpg" width="500">
 
-This figure shows how P_f(L) at ten force values from f = 0.1 to f = 4.0:
+
+Evolution of the length distribution P_f(L) at ten force values from f = 0.1 to f = 4.0 (N=150, M=200,000 samples). As force increases, the distribution narrows and shifts toward maximum extension L = 150.
 
 **Observations**:
 
